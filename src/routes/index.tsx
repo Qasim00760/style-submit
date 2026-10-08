@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -195,6 +195,15 @@ function Index() {
             {sending ? "Sending…" : "Submit listing"}
           </Button>
         </form>
+
+        <footer className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+          <Link to="/privacy" className="hover:text-foreground hover:underline">
+            Privacy Policy
+          </Link>
+          <Link to="/data-deletion" className="hover:text-foreground hover:underline">
+            Data Deletion
+          </Link>
+        </footer>
       </div>
     </main>
   );
