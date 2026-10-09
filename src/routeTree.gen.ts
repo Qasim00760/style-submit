@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as DataDeletionRouteImport } from './routes/data-deletion'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ApiSubmitListingRouteImport } from './routes/api/submit-listing'
+import { Route as ApiWhatsappMediaRouteImport } from './routes/api/whatsapp/media'
+import { Route as ApiWhatsappSendRouteImport } from './routes/api/whatsapp/send'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +37,16 @@ const ApiSubmitListingRoute = ApiSubmitListingRouteImport.update({
   path: '/api/submit-listing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWhatsappMediaRoute = ApiWhatsappMediaRouteImport.update({
+  id: '/api/whatsapp/media',
+  path: '/api/whatsapp/media',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWhatsappSendRoute = ApiWhatsappSendRouteImport.update({
+  id: '/api/whatsapp/send',
+  path: '/api/whatsapp/send',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWhatsappWebhookRoute =
   ApiPublicWhatsappWebhookRouteImport.update({
     id: '/api/public/whatsapp/webhook',
@@ -47,6 +59,8 @@ export interface FileRoutesByFullPath {
   '/data-deletion': typeof DataDeletionRoute
   '/privacy': typeof PrivacyRoute
   '/api/submit-listing': typeof ApiSubmitListingRoute
+  '/api/whatsapp/media': typeof ApiWhatsappMediaRoute
+  '/api/whatsapp/send': typeof ApiWhatsappSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -54,6 +68,8 @@ export interface FileRoutesByTo {
   '/data-deletion': typeof DataDeletionRoute
   '/privacy': typeof PrivacyRoute
   '/api/submit-listing': typeof ApiSubmitListingRoute
+  '/api/whatsapp/media': typeof ApiWhatsappMediaRoute
+  '/api/whatsapp/send': typeof ApiWhatsappSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRoutesById {
@@ -62,6 +78,8 @@ export interface FileRoutesById {
   '/data-deletion': typeof DataDeletionRoute
   '/privacy': typeof PrivacyRoute
   '/api/submit-listing': typeof ApiSubmitListingRoute
+  '/api/whatsapp/media': typeof ApiWhatsappMediaRoute
+  '/api/whatsapp/send': typeof ApiWhatsappSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRouteTypes {
@@ -71,6 +89,8 @@ export interface FileRouteTypes {
     | '/data-deletion'
     | '/privacy'
     | '/api/submit-listing'
+    | '/api/whatsapp/media'
+    | '/api/whatsapp/send'
     | '/api/public/whatsapp/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -78,6 +98,8 @@ export interface FileRouteTypes {
     | '/data-deletion'
     | '/privacy'
     | '/api/submit-listing'
+    | '/api/whatsapp/media'
+    | '/api/whatsapp/send'
     | '/api/public/whatsapp/webhook'
   id:
     | '__root__'
@@ -85,6 +107,8 @@ export interface FileRouteTypes {
     | '/data-deletion'
     | '/privacy'
     | '/api/submit-listing'
+    | '/api/whatsapp/media'
+    | '/api/whatsapp/send'
     | '/api/public/whatsapp/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -93,6 +117,8 @@ export interface RootRouteChildren {
   DataDeletionRoute: typeof DataDeletionRoute
   PrivacyRoute: typeof PrivacyRoute
   ApiSubmitListingRoute: typeof ApiSubmitListingRoute
+  ApiWhatsappMediaRoute: typeof ApiWhatsappMediaRoute
+  ApiWhatsappSendRoute: typeof ApiWhatsappSendRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
 }
 
@@ -126,6 +152,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSubmitListingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/whatsapp/media': {
+      id: '/api/whatsapp/media'
+      path: '/api/whatsapp/media'
+      fullPath: '/api/whatsapp/media'
+      preLoaderRoute: typeof ApiWhatsappMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/whatsapp/send': {
+      id: '/api/whatsapp/send'
+      path: '/api/whatsapp/send'
+      fullPath: '/api/whatsapp/send'
+      preLoaderRoute: typeof ApiWhatsappSendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/whatsapp/webhook': {
       id: '/api/public/whatsapp/webhook'
       path: '/api/public/whatsapp/webhook'
@@ -141,6 +181,8 @@ const rootRouteChildren: RootRouteChildren = {
   DataDeletionRoute: DataDeletionRoute,
   PrivacyRoute: PrivacyRoute,
   ApiSubmitListingRoute: ApiSubmitListingRoute,
+  ApiWhatsappMediaRoute: ApiWhatsappMediaRoute,
+  ApiWhatsappSendRoute: ApiWhatsappSendRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
 }
 export const routeTree = rootRouteImport
