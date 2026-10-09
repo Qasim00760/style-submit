@@ -29,8 +29,8 @@ export const Route = createFileRoute("/api/whatsapp/send")({
 
         const b = parsed.data;
         const message: Record<string, unknown> = { messaging_product: "whatsapp", to: b.to, type: b.type };
-        if (b.type === "text") message.text = { body: b.text };
-        else if (b.type === "audio") message.audio = { link: b.link };
+        if (b.type === "text") message["text"] = { body: b.text };
+        else if (b.type === "audio") message["audio"] = { link: b.link };
         else message[b.type] = b.caption ? { link: b.link, caption: b.caption } : { link: b.link };
 
         const res = await fetch(`${WHATSAPP_GATEWAY_URL}/messages`, {

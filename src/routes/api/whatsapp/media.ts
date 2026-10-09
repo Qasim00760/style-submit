@@ -58,7 +58,7 @@ export const Route = createFileRoute("/api/whatsapp/media")({
           out.set(c, off);
           off += c.byteLength;
         }
-        const contentType = (meta.mime_type || fileRes.headers.get("content-type") || "application/octet-stream")
+        const contentType = (meta.mime_type || fileRes.headers.get("content-type") || "application/octet-stream").split(";")[0]?.trim() || "application/octet-stream";
           .split(";")[0]
           .trim();
         return new Response(out, { status: 200, headers: { "Content-Type": contentType } });
