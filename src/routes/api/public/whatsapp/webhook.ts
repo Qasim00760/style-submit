@@ -51,9 +51,25 @@ export const Route = createFileRoute("/api/public/whatsapp/webhook")({
           return new Response("OK", { status: 200 });
         }
 
+        // Forward to n8n (Meta format). Bounded wait so we always ack within the gateway timeout.
         try {
-          // Processing hook: payloads are durably stored; business logic (replies,
-          // order handling) reads from the inbox. Mark receipt as processed.
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 3000);
+          const res = await fetch("https://n8n.srv1037863.hstgr.cloud/webhook/pawanda-whatsapp", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-tools-key": process.env["BRIDGE_SECRET"] ?? "",
+            },
+            body: JSON.stringify(payload),
+            signal: controller.signal,
+          }).finally(() => clearTimeout(timer));
+          if (!res.ok) console.error(`n8n forward failed [${res.status}]: ${(await res.text()).slice(0, 500)}`);
+        } catch (err) {
+          console.error("n8n forward error:", err instanceof Error ? err.message : String(err));
+        }
+
+        try {
           const { error: updateError } = await supabaseAdmin
             .from("whatsapp_webhook_events")
             .update({ processed_at: new Date().toISOString(), processing_error: null })
