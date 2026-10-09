@@ -5,15 +5,21 @@ export const Route = createFileRoute("/api/public/whatsapp/webhook")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const secret = process.env.WHATSAPP_API_KEY;
+        const secret = process.env["WHATSAPP_API_KEY"];
         if (!secret) {
           return new Response("WhatsApp not configured", { status: 500 });
         }
 
-        const verification = await verifyWebhookRequest(request, secret, {
-          maxBodyBytes: 4 * 1024 * 1024,
-        });
-        if (!verification.valid) {
+        let payload: unknown;
+        try {
+          const verified = await verifyWebhookRequest({
+            req: request,
+            secret,
+            maxBodyBytes: 4 * 1024 * 1024,
+            parser: (body) => JSON.parse(body),
+          });
+          payload = verified.payload;
+        } catch {
           return new Response("Invalid signature", { status: 401 });
         }
 
