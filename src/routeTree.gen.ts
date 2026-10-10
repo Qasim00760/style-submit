@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DataDeletionRouteImport } from './routes/data-deletion'
+import { Route as InboxRouteImport } from './routes/inbox'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ApiSubmitListingRouteImport } from './routes/api/submit-listing'
 import { Route as ApiWhatsappMediaRouteImport } from './routes/api/whatsapp/media'
@@ -25,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 const DataDeletionRoute = DataDeletionRouteImport.update({
   id: '/data-deletion',
   path: '/data-deletion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InboxRoute = InboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -57,6 +63,7 @@ const ApiPublicWhatsappWebhookRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/data-deletion': typeof DataDeletionRoute
+  '/inbox': typeof InboxRoute
   '/privacy': typeof PrivacyRoute
   '/api/submit-listing': typeof ApiSubmitListingRoute
   '/api/whatsapp/media': typeof ApiWhatsappMediaRoute
@@ -66,6 +73,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/data-deletion': typeof DataDeletionRoute
+  '/inbox': typeof InboxRoute
   '/privacy': typeof PrivacyRoute
   '/api/submit-listing': typeof ApiSubmitListingRoute
   '/api/whatsapp/media': typeof ApiWhatsappMediaRoute
@@ -76,6 +84,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/data-deletion': typeof DataDeletionRoute
+  '/inbox': typeof InboxRoute
   '/privacy': typeof PrivacyRoute
   '/api/submit-listing': typeof ApiSubmitListingRoute
   '/api/whatsapp/media': typeof ApiWhatsappMediaRoute
@@ -87,6 +96,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/data-deletion'
+    | '/inbox'
     | '/privacy'
     | '/api/submit-listing'
     | '/api/whatsapp/media'
@@ -96,6 +106,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/data-deletion'
+    | '/inbox'
     | '/privacy'
     | '/api/submit-listing'
     | '/api/whatsapp/media'
@@ -105,6 +116,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/data-deletion'
+    | '/inbox'
     | '/privacy'
     | '/api/submit-listing'
     | '/api/whatsapp/media'
@@ -115,6 +127,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DataDeletionRoute: typeof DataDeletionRoute
+  InboxRoute: typeof InboxRoute
   PrivacyRoute: typeof PrivacyRoute
   ApiSubmitListingRoute: typeof ApiSubmitListingRoute
   ApiWhatsappMediaRoute: typeof ApiWhatsappMediaRoute
@@ -136,6 +149,13 @@ declare module '@tanstack/react-router' {
       path: '/data-deletion'
       fullPath: '/data-deletion'
       preLoaderRoute: typeof DataDeletionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inbox': {
+      id: '/inbox'
+      path: '/inbox'
+      fullPath: '/inbox'
+      preLoaderRoute: typeof InboxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -179,6 +199,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DataDeletionRoute: DataDeletionRoute,
+  InboxRoute: InboxRoute,
   PrivacyRoute: PrivacyRoute,
   ApiSubmitListingRoute: ApiSubmitListingRoute,
   ApiWhatsappMediaRoute: ApiWhatsappMediaRoute,
