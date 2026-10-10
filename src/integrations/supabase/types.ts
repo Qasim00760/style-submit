@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      wa_chats: {
+        Row: {
+          ai_paused: boolean
+          last_at: string
+          last_message: string | null
+          name: string | null
+          phone: string
+        }
+        Insert: {
+          ai_paused?: boolean
+          last_at?: string
+          last_message?: string | null
+          name?: string | null
+          phone: string
+        }
+        Update: {
+          ai_paused?: boolean
+          last_at?: string
+          last_message?: string | null
+          name?: string | null
+          phone?: string
+        }
+        Relationships: []
+      }
+      wa_messages: {
+        Row: {
+          body: string
+          created_at: string
+          direction: string
+          id: string
+          phone: string
+          wa_message_id: string | null
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          direction: string
+          id?: string
+          phone: string
+          wa_message_id?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          direction?: string
+          id?: string
+          phone?: string
+          wa_message_id?: string | null
+        }
+        Relationships: []
+      }
       whatsapp_webhook_events: {
         Row: {
           delivery_id: string
