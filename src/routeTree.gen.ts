@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as DataDeletionRouteImport } from './routes/data-deletion'
+import { Route as InboxRouteImport } from './routes/inbox'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiSubmitListingRouteImport } from './routes/api/submit-listing'
@@ -32,6 +33,11 @@ const ChatRoute = ChatRouteImport.update({
 const DataDeletionRoute = DataDeletionRouteImport.update({
   id: '/data-deletion',
   path: '/data-deletion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InboxRoute = InboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/chat': typeof ChatRoute
   '/data-deletion': typeof DataDeletionRoute
+  '/inbox': typeof InboxRoute
   '/privacy': typeof PrivacyRoute
   '/api/chat': typeof ApiChatRoute
   '/api/submit-listing': typeof ApiSubmitListingRoute
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/chat': typeof ChatRoute
   '/data-deletion': typeof DataDeletionRoute
+  '/inbox': typeof InboxRoute
   '/privacy': typeof PrivacyRoute
   '/api/chat': typeof ApiChatRoute
   '/api/submit-listing': typeof ApiSubmitListingRoute
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/chat': typeof ChatRoute
   '/data-deletion': typeof DataDeletionRoute
+  '/inbox': typeof InboxRoute
   '/privacy': typeof PrivacyRoute
   '/api/chat': typeof ApiChatRoute
   '/api/submit-listing': typeof ApiSubmitListingRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/'
     | '/chat'
     | '/data-deletion'
+    | '/inbox'
     | '/privacy'
     | '/api/chat'
     | '/api/submit-listing'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/'
     | '/chat'
     | '/data-deletion'
+    | '/inbox'
     | '/privacy'
     | '/api/chat'
     | '/api/submit-listing'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/'
     | '/chat'
     | '/data-deletion'
+    | '/inbox'
     | '/privacy'
     | '/api/chat'
     | '/api/submit-listing'
@@ -140,6 +152,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ChatRoute: typeof ChatRoute
   DataDeletionRoute: typeof DataDeletionRoute
+  InboxRoute: typeof InboxRoute
   PrivacyRoute: typeof PrivacyRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiSubmitListingRoute: typeof ApiSubmitListingRoute
@@ -169,6 +182,13 @@ declare module '@tanstack/react-router' {
       path: '/data-deletion'
       fullPath: '/data-deletion'
       preLoaderRoute: typeof DataDeletionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inbox': {
+      id: '/inbox'
+      path: '/inbox'
+      fullPath: '/inbox'
+      preLoaderRoute: typeof InboxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -220,6 +240,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ChatRoute: ChatRoute,
   DataDeletionRoute: DataDeletionRoute,
+  InboxRoute: InboxRoute,
   PrivacyRoute: PrivacyRoute,
   ApiChatRoute: ApiChatRoute,
   ApiSubmitListingRoute: ApiSubmitListingRoute,
