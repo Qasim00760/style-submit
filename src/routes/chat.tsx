@@ -15,7 +15,6 @@ import {
   Wifi,
   ExternalLink,
   MessageSquare,
-  ChevronDown,
   Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -54,6 +53,7 @@ interface Message {
   timestamp: string;
   status?: "sent" | "error" | "pending";
   errorDetails?: string;
+  images?: string[];
   raw?: unknown;
 }
 
@@ -133,13 +133,20 @@ export function ChatPage() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings, setSettings] = useState<ChatSettings>(DEFAULT_SETTINGS);
+  const [sessionId] = useState(() => {
+    if (typeof window === "undefined") return "session_init";
+    const saved = localStorage.getItem("lovable_chat_session_id");
+    if (saved) return saved;
+    const generated = `92300${Math.floor(1000000 + Math.random() * 9000000)}`;
+    localStorage.setItem("lovable_chat_session_id", generated);
+    return generated;
+  });
   const [testResult, setTestResult] = useState<{
     testing: boolean;
     ok?: boolean;
     status?: number;
     hint?: string;
   } | null>(null);
-  const [showRawFor, setShowRawFor] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -256,6 +263,7 @@ export function ChatPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: text,
+          sessionId,
           webhookUrl: settings.webhookUrl,
           authType: settings.authType,
           username: settings.username,
@@ -272,9 +280,9 @@ export function ChatPage() {
           id: `agent-${Date.now()}`,
           sender: "agent",
           text: data.reply,
+          images: data.images && data.images.length > 0 ? data.images : undefined,
           timestamp: new Date().toISOString(),
           status: "sent",
-          raw: data.raw,
         };
         setMessages((prev) => [...prev, agentMessage]);
       } else {
@@ -521,26 +529,30 @@ export function ChatPage() {
                       </div>
                     )}
 
-                    {/* View Raw Debug Info */}
-                    {msg.raw ? (
-                      <div className="mt-2 pt-2 border-t border-border/50">
-                        <button
-                          type="button"
-                          onClick={() => setShowRawFor(showRawFor === msg.id ? null : msg.id)}
-                          className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1"
-                        >
-                          <ChevronDown
-                            className={`h-3 w-3 transform transition ${showRawFor === msg.id ? "rotate-180" : ""}`}
-                          />
-                          {showRawFor === msg.id ? "Hide Raw Payload" : "View Raw Response"}
-                        </button>
-                        {showRawFor === msg.id && (
-                          <pre className="mt-1 max-h-48 overflow-auto rounded bg-muted/70 p-2 text-[10px] font-mono text-muted-foreground">
-                            {JSON.stringify(msg.raw, null, 2)}
-                          </pre>
-                        )}
+                    {/* Attached / Extracted Shoe Photos */}
+                    {msg.images && msg.images.length > 0 && (
+                      <div className="mt-3 grid gap-2 grid-cols-1 sm:grid-cols-2">
+                        {msg.images.map((imgUrl, idx) => (
+                          <a
+                            key={idx}
+                            href={imgUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group/img relative block overflow-hidden rounded-xl border border-border/80 bg-muted/40 shadow-xs transition hover:opacity-95"
+                          >
+                            <img
+                              src={imgUrl}
+                              alt={`Shoe option ${idx + 1}`}
+                              className="h-44 w-full object-cover transition duration-300 group-hover/img:scale-105"
+                              loading="lazy"
+                            />
+                            <span className="absolute bottom-2 right-2 rounded-md bg-black/70 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
+                              Open Photo ↗
+                            </span>
+                          </a>
+                        ))}
                       </div>
-                    ) : null}
+                    )}
 
                     {/* Copy message button */}
                     <button

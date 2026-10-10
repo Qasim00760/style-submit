@@ -111,6 +111,88 @@ function extractReplyFromN8n(data: unknown): string {
   return "Received response from Agent, but no text output was found.";
 }
 
+function extractImagesFromAirtable(data: unknown): string[] {
+  const images: string[] = [];
+  if (!data) return images;
+
+  const checkFields = (fields: Record<string, unknown>) => {
+    const photoKeys = [
+      "Photos",
+      "photos",
+      "Photo",
+      "photo",
+      "Image",
+      "image",
+      "Images",
+      "images",
+      "Attachments",
+      "attachments",
+      "Attachment",
+      "attachment",
+      "Media",
+      "media",
+      "Media URL",
+      "media_url",
+      "Image URL",
+      "image_url",
+      "Picture",
+      "picture",
+    ];
+    for (const key of photoKeys) {
+      const val = fields[key];
+      if (Array.isArray(val)) {
+        for (const item of val) {
+          if (typeof item === "string" && (item.startsWith("http://") || item.startsWith("https://"))) {
+            images.push(item);
+          } else if (item && typeof item === "object") {
+            const url = (item as Record<string, unknown>).url;
+            if (typeof url === "string" && (url.startsWith("http://") || url.startsWith("https://"))) {
+              images.push(url);
+            }
+          }
+        }
+      } else if (typeof val === "string" && (val.startsWith("http://") || val.startsWith("https://"))) {
+        images.push(val);
+      }
+    }
+  };
+
+  if (typeof data === "object") {
+    const obj = data as Record<string, unknown>;
+    if (Array.isArray(obj.records) && obj.records.length > 0) {
+      for (const rec of obj.records) {
+        if (rec && typeof rec === "object" && (rec as Record<string, unknown>).fields) {
+          checkFields((rec as Record<string, unknown>).fields as Record<string, unknown>);
+        }
+      }
+    }
+    if (obj.fields && typeof obj.fields === "object") {
+      checkFields(obj.fields as Record<string, unknown>);
+    }
+  }
+
+  return Array.from(new Set(images));
+}
+
+function extractImagesFromText(text: string): { cleanText: string; images: string[] } {
+  const images: string[] = [];
+  if (!text) return { cleanText: "", images: [] };
+
+  const markdownImgRegex = /!\[.*?\]\((https?:\/\/[^\s\)]+)\)/g;
+  let match: RegExpExecArray | null;
+  while ((match = markdownImgRegex.exec(text)) !== null) {
+    if (match[1]) images.push(match[1]);
+  }
+  const cleanText = text.replace(markdownImgRegex, "").trim();
+
+  const directImgRegex = /(https?:\/\/[^\s]+?\.(?:jpg|jpeg|png|webp|gif|svg)(?:\?[^\s]*)?)/gi;
+  while ((match = directImgRegex.exec(cleanText)) !== null) {
+    if (match[1] && !images.includes(match[1])) images.push(match[1]);
+  }
+
+  return { cleanText, images };
+}
+
 export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
@@ -279,10 +361,14 @@ export const Route = createFileRoute("/api/chat")({
           }
 
           const replyText = extractReplyFromN8n(parsedData);
+          const airtableImages = extractImagesFromAirtable(parsedData);
+          const { cleanText, images: textImages } = extractImagesFromText(replyText);
+          const allImages = Array.from(new Set([...airtableImages, ...textImages]));
 
           return Response.json({
             ok: true,
-            reply: replyText,
+            reply: cleanText || replyText,
+            images: allImages,
             sessionId,
             raw: parsedData,
           });
