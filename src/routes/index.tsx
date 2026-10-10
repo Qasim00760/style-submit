@@ -108,9 +108,22 @@ function Index() {
   return (
     <main className="min-h-screen bg-background px-4 py-10">
       <div className="mx-auto max-w-2xl">
-        <header className="mb-8">
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground">Shopify Listing Upload</h1>
-          <p className="mt-2 text-muted-foreground">Add photos and a rough description — we'll turn it into a live listing.</p>
+        <header className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground">Shopify Listing Upload</h1>
+            <p className="mt-2 text-muted-foreground">Add photos and a rough description — we'll turn it into a live listing.</p>
+          </div>
+          <Link
+            to="/chat"
+            className="inline-flex items-center gap-2 self-start rounded-xl border border-primary/30 bg-primary/10 px-4 py-2.5 text-xs font-medium text-primary hover:bg-primary/20 transition shadow-xs"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+            </span>
+            <span>Lovable AI Chat</span>
+            <span className="text-muted-foreground">&rarr;</span>
+          </Link>
         </header>
 
         <form onSubmit={onSubmit} className="space-y-6 rounded-xl border border-border bg-card p-6 shadow-sm">
@@ -197,6 +210,9 @@ function Index() {
         </form>
 
         <footer className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+          <Link to="/chat" className="text-primary font-medium hover:underline flex items-center gap-1">
+            💬 Lovable AI Chat
+          </Link>
           <Link to="/privacy" className="hover:text-foreground hover:underline">
             Privacy Policy
           </Link>
@@ -205,6 +221,19 @@ function Index() {
           </Link>
         </footer>
       </div>
+
+      {/* Floating Chat Widget Button */}
+      <Link
+        to="/chat"
+        className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-full bg-primary px-4 py-3 text-sm font-medium text-primary-foreground shadow-lg transition hover:scale-105 hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring"
+        title="Open Lovable AI Chat"
+      >
+        <span className="relative flex h-2.5 w-2.5">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+        </span>
+        <span>Chat with AI Agent</span>
+      </Link>
     </main>
   );
 }
