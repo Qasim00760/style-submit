@@ -51,22 +51,25 @@ export const Route = createFileRoute("/api/public/whatsapp/webhook")({
           return new Response("OK", { status: 200 });
         }
 
-        // Forward to n8n (Meta format). Bounded wait so we always ack within the gateway timeout.
-        try {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 3000);
-          const res = await fetch("https://n8n.srv1037863.hstgr.cloud/webhook/pawanda-whatsapp", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-tools-key": process.env["BRIDGE_SECRET"] ?? "",
-            },
-            body: JSON.stringify(payload),
-            signal: controller.signal,
-          }).finally(() => clearTimeout(timer));
-          if (!res.ok) console.error(`n8n forward failed [${res.status}]: ${(await res.text()).slice(0, 500)}`);
-        } catch (err) {
-          console.error("n8n forward error:", err instanceof Error ? err.message : String(err));
+        // AI sales bot: text messages only; statuses and other types are ignored.
+        if (event === "whatsapp.message") {
+          try {
+            const { saveMessage, autoReply } = await import("@/lib/wa-bot.server");
+            type V = {
+              contacts?: { wa_id: string; profile?: { name?: string } }[];
+              messages?: { id: string; from: string; type: string; text?: { body: string } }[];
+            };
+            const value = (payload as { entry?: { changes?: { value?: V }[] }[] }).entry?.[0]?.changes?.[0]?.value;
+            for (const m of value?.messages ?? []) {
+              if (m.type !== "text" || !m.text?.body) continue;
+              const name = value?.contacts?.find((c) => c.wa_id === m.from)?.profile?.name;
+              const saved = await saveMessage(m.from, "in", m.text.body, m.id, name);
+              if (saved.duplicate) continue;
+              await autoReply(m.from);
+            }
+          } catch (err) {
+            console.error("Bot error:", err instanceof Error ? err.message : String(err));
+          }
         }
 
         try {
