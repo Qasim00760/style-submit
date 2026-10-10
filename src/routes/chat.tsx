@@ -91,6 +91,41 @@ function formatTime(iso: string) {
   }
 }
 
+function cleanDisplayMessage(text: string): string {
+  if (!text) return "";
+  const trimmed = text.trim();
+  if (trimmed.startsWith("{") && (trimmed.includes('"records"') || trimmed.includes('"fields"'))) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed?.records) && parsed.records.length > 0) {
+        const fields = parsed.records[0]?.fields;
+        if (fields && typeof fields === "object") {
+          const keys = ["Text", "text", "Message", "message", "Reply", "reply", "Response", "response", "Content", "content", "Body", "body"];
+          for (const k of keys) {
+            if (typeof fields[k] === "string" && fields[k].trim()) return fields[k].trim();
+          }
+          for (const v of Object.values(fields)) {
+            if (typeof v === "string" && v.trim()) return v.trim();
+          }
+        }
+      }
+      if (parsed?.fields && typeof parsed.fields === "object") {
+        const fields = parsed.fields;
+        const keys = ["Text", "text", "Message", "message", "Reply", "reply", "Response", "response", "Content", "content", "Body", "body"];
+        for (const k of keys) {
+          if (typeof fields[k] === "string" && fields[k].trim()) return fields[k].trim();
+        }
+        for (const v of Object.values(fields)) {
+          if (typeof v === "string" && v.trim()) return v.trim();
+        }
+      }
+    } catch {
+      // not JSON or parse error, keep raw text
+    }
+  }
+  return text;
+}
+
 export function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -118,7 +153,13 @@ export function ChatPage() {
       }
       const savedMessages = localStorage.getItem("lovable_chat_messages");
       if (savedMessages) {
-        setMessages(JSON.parse(savedMessages));
+        const parsedMsgs: Message[] = JSON.parse(savedMessages);
+        // Automatically sanitize any Airtable JSON in existing saved messages
+        const cleaned = parsedMsgs.map((m) => ({
+          ...m,
+          text: cleanDisplayMessage(m.text),
+        }));
+        setMessages(cleaned);
       } else {
         // Initial welcome message
         setMessages([
@@ -444,7 +485,7 @@ export function ChatPage() {
                     )}
 
                     <div className="whitespace-pre-wrap leading-relaxed break-words font-sans">
-                      {msg.text}
+                      {cleanDisplayMessage(msg.text)}
                     </div>
 
                     {/* Troubleshooting advice for errors */}
@@ -504,7 +545,7 @@ export function ChatPage() {
                     {/* Copy message button */}
                     <button
                       type="button"
-                      onClick={() => copyToClipboard(msg.text, msg.id)}
+                      onClick={() => copyToClipboard(cleanDisplayMessage(msg.text), msg.id)}
                       className={`absolute top-2.5 right-2.5 opacity-0 group-hover:opacity-100 transition rounded p-1 text-xs ${
                         isUser
                           ? "hover:bg-primary-foreground/20 text-primary-foreground"

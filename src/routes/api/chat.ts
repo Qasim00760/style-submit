@@ -15,6 +15,18 @@ interface ChatRequestBody {
 
 function extractReplyFromN8n(data: unknown): string {
   if (typeof data === "string") {
+    const trimmed = data.trim();
+    if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        const extracted = extractReplyFromN8n(parsed);
+        if (extracted && !extracted.startsWith("{") && extracted !== "Received response from Agent, but no text output was found.") {
+          return extracted;
+        }
+      } catch {
+        // Fall through to returning raw string
+      }
+    }
     return data;
   }
 
@@ -25,7 +37,49 @@ function extractReplyFromN8n(data: unknown): string {
   if (data && typeof data === "object") {
     const obj = data as Record<string, unknown>;
 
-    // Common n8n response fields
+    // 1. Check Airtable records format: { records: [ { fields: { Text: "..." } } ] }
+    if (Array.isArray(obj.records) && obj.records.length > 0) {
+      const firstRecord = obj.records[0];
+      if (firstRecord && typeof firstRecord === "object") {
+        const recObj = firstRecord as Record<string, unknown>;
+        if (recObj.fields && typeof recObj.fields === "object") {
+          const fields = recObj.fields as Record<string, unknown>;
+          const candidates = ["Text", "text", "Message", "message", "Reply", "reply", "Response", "response", "Content", "content", "Body", "body", "Output", "output"];
+          for (const key of candidates) {
+            if (typeof fields[key] === "string" && fields[key].trim()) {
+              return fields[key].trim();
+            }
+          }
+          for (const val of Object.values(fields)) {
+            if (typeof val === "string" && val.trim()) {
+              return val.trim();
+            }
+          }
+        }
+        const nested = extractReplyFromN8n(recObj);
+        if (nested && !nested.startsWith("{") && nested !== "Received response from Agent, but no text output was found.") {
+          return nested;
+        }
+      }
+    }
+
+    // 2. Check direct fields format: { fields: { Text: "..." } }
+    if (obj.fields && typeof obj.fields === "object") {
+      const fields = obj.fields as Record<string, unknown>;
+      const candidates = ["Text", "text", "Message", "message", "Reply", "reply", "Response", "response", "Content", "content", "Body", "body", "Output", "output"];
+      for (const key of candidates) {
+        if (typeof fields[key] === "string" && fields[key].trim()) {
+          return fields[key].trim();
+        }
+      }
+      for (const val of Object.values(fields)) {
+        if (typeof val === "string" && val.trim()) {
+          return val.trim();
+        }
+      }
+    }
+
+    // 3. Common n8n response fields
     if (typeof obj.output === "string") return obj.output;
     if (typeof obj.response === "string") return obj.response;
     if (typeof obj.reply === "string") return obj.reply;
@@ -40,10 +94,10 @@ function extractReplyFromN8n(data: unknown): string {
     if (typeof obj.answer === "string") return obj.answer;
     if (typeof obj.result === "string") return obj.result;
 
-    // Check nested structures (e.g. { data: { ... } })
+    // 4. Check nested structures (e.g. { data: { ... } })
     if (obj.data) {
       const nested = extractReplyFromN8n(obj.data);
-      if (nested) return nested;
+      if (nested && !nested.startsWith("{")) return nested;
     }
 
     // Fallback: pretty json if it has properties
