@@ -29,10 +29,10 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 export const Route = createFileRoute("/chat")({
   head: () => ({
     meta: [
-      { title: "Pawanda AI Chat | Shoe Store Assistant" },
+      { title: "Pawanda Shoes | Chat With Us" },
       {
         name: "description",
-        content: "Chat with Pawanda's AI shoe shopping assistant.",
+        content: "Chat with Pawanda Shoes: see available shoes, photos and prices.",
       },
     ],
   }),
@@ -79,7 +79,7 @@ const VOICE_LANGS = [
 ];
 
 const WELCOME_TEXT =
-  "Assalam-o-Alaikum! Main Pawanda ka AI assistant hoon.\n\nHum second-hand shoes bechte hain, delivery poore Pakistan mein. Aap type karein ya mic daba kar bol kar puchhein.";
+  "Assalam-o-Alaikum! Pawanda Shoes mein khush aamdeed. Main aap ki madad ke liye hazir hoon.\n\nHum second-hand shoes bechte hain, delivery poore Pakistan mein. Aap type karein ya mic daba kar bol kar puchhein.";
 
 // ── Browser speech helpers ───────────────────────────────
 
@@ -350,7 +350,13 @@ export function ChatPage() {
       localStorage.removeItem("pawanda_chat_messages");
       setMessages(
         saved
-          ? (JSON.parse(saved) as Message[]).map((m) => ({ ...m, text: stripEmojis(m.text) }))
+          ? (JSON.parse(saved) as Message[]).map((m) => ({
+              ...m,
+              text: stripEmojis(m.text).replace(
+                "Main Pawanda ka AI assistant hoon.",
+                "Pawanda Shoes mein khush aamdeed. Main aap ki madad ke liye hazir hoon.",
+              ),
+            }))
           : [newMessage("agent", WELCOME_TEXT)],
       );
     } catch {
@@ -571,7 +577,7 @@ export function ChatPage() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-base font-semibold leading-none text-foreground">
-                Pawanda Shoes AI
+                Pawanda Shoes
               </h1>
               <Badge
                 variant="outline"
@@ -583,7 +589,7 @@ export function ChatPage() {
             </div>
             <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Sales Assistant (Online)
+              Customer Support (Online)
             </p>
           </div>
         </div>
@@ -629,7 +635,7 @@ export function ChatPage() {
                 <ShoppingBag className="h-6 w-6" />
               </div>
               <h2 className="text-xl font-semibold tracking-tight text-foreground">
-                Pawanda Shoes — AI Chat
+                Pawanda Shoes — Online Store
               </h2>
               <p className="mx-auto max-w-md text-sm text-muted-foreground">
                 Second-hand premium shoes, delivery poore Pakistan mein. Type karein ya mic se bol
@@ -677,7 +683,7 @@ export function ChatPage() {
                 >
                   <div className="mb-1 flex items-center gap-2 px-1 text-[11px] text-muted-foreground">
                     <span className="font-medium text-foreground/80">
-                      {isUser ? "Aap" : "Pawanda AI"}
+                      {isUser ? "Aap" : "Pawanda Shoes"}
                     </span>
                     <span>•</span>
                     <span>{formatTime(msg.timestamp)}</span>
