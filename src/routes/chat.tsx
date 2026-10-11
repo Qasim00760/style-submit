@@ -66,10 +66,10 @@ interface Message {
 const STORAGE_KEY = "pawanda_chat_messages_v2";
 
 const SUGGESTIONS = [
-  "👟 Mujhe saare shoes ki pics dikhao",
-  "👞 Men's shoes size 42 dikhao",
-  "👠 Women's shoes kaunse hain?",
-  "💰 Sab se saste shoes kaunse hain?",
+  "Mujhe saare shoes ki pics dikhao",
+  "Men's shoes size 42 dikhao",
+  "Women's shoes kaunse hain?",
+  "Sab se saste shoes kaunse hain?",
 ];
 
 const VOICE_LANGS = [
@@ -79,7 +79,7 @@ const VOICE_LANGS = [
 ];
 
 const WELCOME_TEXT =
-  "Assalam-o-Alaikum! 👋 Main Pawanda ka AI assistant hoon.\n\nHum second-hand shoes bechte hain, delivery poore Pakistan mein. Aap type karein ya 🎤 mic daba kar bol kar puchhein.";
+  "Assalam-o-Alaikum! Main Pawanda ka AI assistant hoon.\n\nHum second-hand shoes bechte hain, delivery poore Pakistan mein. Aap type karein ya mic daba kar bol kar puchhein.";
 
 // ── Browser speech helpers ───────────────────────────────
 
@@ -111,7 +111,7 @@ function speakText(text: string, onEnd?: () => void) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
   const synth = window.speechSynthesis;
   synth.cancel();
-  const clean = text.replace(/[\p{Extended_Pictographic}️]/gu, "").trim();
+  const clean = stripEmojis(text);
   if (!clean) return;
   const isUrduScript = /[؀-ۿ]/.test(clean);
   const voices = synth.getVoices();
@@ -134,6 +134,14 @@ function stopSpeaking() {
 }
 
 // ── Utils ────────────────────────────────────────────────
+
+function stripEmojis(text: string) {
+  return text
+    .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D]/gu, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/ +$/gm, "")
+    .trim();
+}
 
 function formatTime(iso: string) {
   try {
@@ -340,7 +348,11 @@ export function ChatPage() {
       if (voiceSaved) setVoiceLang(voiceSaved);
       if (speakSaved) setAutoSpeak(speakSaved === "1");
       localStorage.removeItem("pawanda_chat_messages");
-      setMessages(saved ? JSON.parse(saved) : [newMessage("agent", WELCOME_TEXT)]);
+      setMessages(
+        saved
+          ? (JSON.parse(saved) as Message[]).map((m) => ({ ...m, text: stripEmojis(m.text) }))
+          : [newMessage("agent", WELCOME_TEXT)],
+      );
     } catch {
       setMessages([newMessage("agent", WELCOME_TEXT)]);
     }
@@ -407,7 +419,7 @@ export function ChatPage() {
       const data = await res.json();
 
       if (data.ok && data.reply) {
-        const reply = newMessage("agent", data.reply, {
+        const reply = newMessage("agent", stripEmojis(data.reply), {
           products:
             Array.isArray(data.products) && data.products.length ? data.products : undefined,
         });
@@ -532,7 +544,7 @@ export function ChatPage() {
   const clearChat = () => {
     stopSpeaking();
     setSpeakingId(null);
-    setMessages([newMessage("agent", "Chat clear ho gayi. Koi bhi naya sawal puchhein! 😊")]);
+    setMessages([newMessage("agent", "Chat clear ho gayi. Koi bhi naya sawal puchhein!")]);
   };
 
   const retryLastMessage = () => {
@@ -620,8 +632,8 @@ export function ChatPage() {
                 Pawanda Shoes — AI Chat
               </h2>
               <p className="mx-auto max-w-md text-sm text-muted-foreground">
-                Second-hand premium shoes, delivery poore Pakistan mein. Type karein ya 🎤 mic se
-                bol kar puchhein!
+                Second-hand premium shoes, delivery poore Pakistan mein. Type karein ya mic se bol
+                kar puchhein!
               </p>
               <div className="pt-3">
                 <p className="mb-2 text-xs font-medium text-muted-foreground">
@@ -632,7 +644,7 @@ export function ChatPage() {
                     <button
                       key={item}
                       type="button"
-                      onClick={() => sendMessage(item.replace(/^\S+\s/, ""))}
+                      onClick={() => sendMessage(item)}
                       className="flex items-start gap-2 rounded-xl border border-border/80 bg-background/80 p-3 text-left text-xs text-foreground shadow-xs transition hover:border-primary/40 hover:bg-accent/60"
                     >
                       <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
@@ -880,7 +892,7 @@ export function ChatPage() {
                 </button>
               ))}
             </div>
-            <span>Delivery poore Pakistan mein 🇵🇰</span>
+            <span>Delivery poore Pakistan mein</span>
           </div>
         </form>
       </footer>

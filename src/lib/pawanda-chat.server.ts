@@ -139,7 +139,7 @@ function buildSystemPrompt(products: Product[], deliveryInfo: string): string {
 
 LANGUAGE
 - Reply in the same language the customer uses: Roman Urdu -> Roman Urdu, English -> English, Urdu script -> Urdu script.
-- Friendly, short and natural (1-3 short lines), like a Pakistani shopkeeper on WhatsApp. No markdown, no headings.
+- Friendly, short and natural (1-3 short lines), like a Pakistani shopkeeper on WhatsApp. No markdown, no headings. NEVER use emojis or emoticons.
 
 ANSWER EXACTLY WHAT IS ASKED
 - Read the customer's latest message carefully and answer that exact question directly. Do not change the topic or ask unrelated questions.
@@ -164,6 +164,14 @@ AVAILABLE SHOES CATALOG (only these exist; anything else is sold or unavailable)
 ${catalog}`;
 }
 
+function stripEmojis(text: string): string {
+  return text
+    .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D]/gu, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/ +$/gm, "")
+    .trim();
+}
+
 function parseAiOutput(raw: string): { reply: string; show: number[] } {
   const cleaned = raw
     .trim()
@@ -180,12 +188,12 @@ function parseAiOutput(raw: string): { reply: string; show: number[] } {
       const show = Array.isArray(obj.show)
         ? obj.show.map((n) => Number(String(n).replace("#", ""))).filter((n) => Number.isInteger(n))
         : [];
-      if (typeof obj.reply === "string") return { reply: obj.reply.trim(), show };
+      if (typeof obj.reply === "string") return { reply: stripEmojis(obj.reply), show };
     } catch {
       // fall through to plain text
     }
   }
-  return { reply: cleaned, show: [] };
+  return { reply: stripEmojis(cleaned), show: [] };
 }
 
 async function callAi(messages: { role: string; content: string }[], json: boolean) {
@@ -257,7 +265,7 @@ export async function generateChatReply(
   }
 
   return {
-    text: reply || (shown.length ? "Ye rahe available shoes 👇" : "Maaf kijiye, dobara puchhein."),
+    text: reply || (shown.length ? "Ye rahe available shoes" : "Maaf kijiye, dobara puchhein."),
     products: shown,
   };
 }
