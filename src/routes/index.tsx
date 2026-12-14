@@ -93,7 +93,7 @@ function Index() {
       const res = await fetch("/api/submit-listing", { method: "POST", body: fd });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error || `Request failed (${res.status})`);
-      setStatus({ type: "success", msg: "Listing submitted! Your product is being created in Shopify." });
+      setStatus({ type: "success", msg: "Listing sent. The product is being created in your Shopify store." });
       photos.forEach((p) => URL.revokeObjectURL(p.url));
       setBrand(""); setSizeCategory(""); setSize(""); setPrice(""); setDescription(""); setPhotos([]);
     } catch (e) {
@@ -111,7 +111,7 @@ function Index() {
         <header className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-3xl font-semibold tracking-tight text-foreground">Shopify Listing Upload</h1>
-            <p className="mt-2 text-muted-foreground">Add photos and a rough description — we'll turn it into a live listing.</p>
+            <p className="mt-2 text-muted-foreground">Add photos and a rough description, and the n8n workflow turns them into a live Shopify listing.</p>
           </div>
           <Link
             to="/chat"
@@ -121,7 +121,7 @@ function Index() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
             </span>
-            <span>Lovable AI Chat</span>
+            <span>Open shop chat</span>
             <span className="text-muted-foreground">&rarr;</span>
           </Link>
         </header>
@@ -211,7 +211,7 @@ function Index() {
 
         <footer className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
           <Link to="/chat" className="text-primary font-medium hover:underline flex items-center gap-1">
-            💬 Lovable AI Chat
+            Shop chat
           </Link>
           <Link to="/privacy" className="hover:text-foreground hover:underline">
             Privacy Policy
@@ -226,13 +226,13 @@ function Index() {
       <Link
         to="/chat"
         className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-full bg-primary px-4 py-3 text-sm font-medium text-primary-foreground shadow-lg transition hover:scale-105 hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring"
-        title="Open Lovable AI Chat"
+        title="Open the Pawanda shop chat"
       >
         <span className="relative flex h-2.5 w-2.5">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
           <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
         </span>
-        <span>Chat with AI Agent</span>
+        <span>Shop chat</span>
       </Link>
     </main>
   );

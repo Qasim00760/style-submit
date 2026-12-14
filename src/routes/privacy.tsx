@@ -3,13 +3,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — Pawanda" },
+      { title: "Privacy Policy | Pawanda" },
       {
         name: "description",
         content:
           "How Pawanda, a shoe store in Karak, Khyber Pakhtunkhwa, Pakistan, collects and uses your WhatsApp messages, shoe preferences and order details.",
       },
-      { property: "og:title", content: "Privacy Policy — Pawanda" },
+      { property: "og:title", content: "Privacy Policy | Pawanda" },
       {
         property: "og:description",
         content:
@@ -50,7 +50,7 @@ function PrivacyPage() {
           <Section title="What we collect">
             <ul className="list-disc space-y-1 pl-5">
               <li>Your WhatsApp phone number and profile name.</li>
-              <li>Messages you send us — text, voice notes and images.</li>
+              <li>Messages you send us: text, voice notes and images.</li>
               <li>Shoe preferences you mention, such as gender and size.</li>
               <li>
                 Order details you give us, such as your name, delivery address, city and contact

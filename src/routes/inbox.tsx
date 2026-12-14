@@ -5,9 +5,9 @@ import { getMessages, listChats, sendManual, setPaused } from "@/lib/inbox.funct
 export const Route = createFileRoute("/inbox")({
   head: () => ({
     meta: [
-      { title: "Inbox — Pawanda WhatsApp" },
+      { title: "Inbox | Pawanda WhatsApp" },
       { name: "description", content: "Pawanda WhatsApp sales bot inbox." },
-      { property: "og:title", content: "Inbox — Pawanda WhatsApp" },
+      { property: "og:title", content: "Inbox | Pawanda WhatsApp" },
       { property: "og:description", content: "Pawanda WhatsApp sales bot inbox." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

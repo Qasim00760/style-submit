@@ -3,13 +3,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/data-deletion")({
   head: () => ({
     meta: [
-      { title: "Data Deletion Instructions — Pawanda" },
+      { title: "Data Deletion Instructions | Pawanda" },
       {
         name: "description",
         content:
           "How to ask Pawanda to delete your WhatsApp conversation history and personal details. Message DELETE MY DATA on WhatsApp or call +92 330 5350857.",
       },
-      { property: "og:title", content: "Data Deletion Instructions — Pawanda" },
+      { property: "og:title", content: "Data Deletion Instructions | Pawanda" },
       {
         property: "og:description",
         content:
@@ -74,7 +74,7 @@ function DataDeletionPage() {
             <h2 className="mb-2 text-lg font-semibold text-foreground">What we delete</h2>
             <p className="text-sm leading-relaxed text-muted-foreground">
               Once we receive your request, we delete your conversation history and your personal
-              details — your name, delivery address, city, contact number and any shoe preferences
+              details: your name, delivery address, city, contact number and any shoe preferences
               you shared with us.
             </p>
           </section>

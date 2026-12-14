@@ -1,5 +1,8 @@
 {
-  "name": "tanstack_start_ts",
+  "name": "pawanda-sales-automation",
+  "version": "1.0.0",
+  "description": "Shopify listing upload page and WhatsApp sales assistant for Pawanda, connected to n8n, Airtable and Lovable Cloud",
+  "author": "Muhammad Qasim",
   "private": true,
   "sideEffects": false,
   "type": "module",

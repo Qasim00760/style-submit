@@ -550,7 +550,7 @@ export function ChatPage() {
   const clearChat = () => {
     stopSpeaking();
     setSpeakingId(null);
-    setMessages([newMessage("agent", "Chat clear ho gayi. Koi bhi naya sawal puchhein!")]);
+    setMessages([newMessage("agent", "Chat clear ho gayi. Koi bhi naya sawal puchhein.")]);
   };
 
   const retryLastMessage = () => {
@@ -635,11 +635,11 @@ export function ChatPage() {
                 <ShoppingBag className="h-6 w-6" />
               </div>
               <h2 className="text-xl font-semibold tracking-tight text-foreground">
-                Pawanda Shoes — Online Store
+                Pawanda Shoes Online Store
               </h2>
               <p className="mx-auto max-w-md text-sm text-muted-foreground">
                 Second-hand premium shoes, delivery poore Pakistan mein. Type karein ya mic se bol
-                kar puchhein!
+                kar puchhein.
               </p>
               <div className="pt-3">
                 <p className="mb-2 text-xs font-medium text-muted-foreground">
